@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cell Division Lab</title>
+<style>
+/* Layout: one column; header with session score; tabs: Learn (study sheet with an interactive dividing-cell model), Multiple choice, Vocab, Count & order, Sort it, Explain it */
+:root{
+  --bg:#EEF3EF; --surface:#FFFFFF; --sunk:#F5F8F5; --ink:#15201A; --muted:#5A6A60; --line:#D9E2DB;
+  --accent:#23784A; --accent-soft:#E0F0E6; --accent-ink:#FFFFFF; --warm:#B4610E; --warm-soft:#F8E9D6;
+  --good:#1E7A3C; --good-soft:#E0F2E6; --bad:#B42318; --bad-soft:#FBE4E1; --warn:#9A6700; --warn-soft:#F7EDD3;
+  --c1:#6A3FC9; --c2:#D2306A; --c3:#D97A12; --c4:#1B8FA0;
+  --body:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","Segoe UI",Roboto,sans-serif;
+  --display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue","Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1511; --surface:#17201A; --sunk:#131A15; --ink:#E6EEE8; --muted:#97A89C; --line:#2A362E;
+  --accent:#6CCB93; --accent-soft:#183324; --accent-ink:#0B1A11; --warm:#F0A55A; --warm-soft:#3A2814;
+  --good:#5FC27D; --good-soft:#15301F; --bad:#F2776C; --bad-soft:#3D1C1A; --warn:#E3B54B; --warn-soft:#3A2F14;
+  --c1:#B49BFF; --c2:#FF7FA8; --c3:#F5B35E; --c4:#5FD0DC; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1511; --surface:#17201A; --sunk:#131A15; --ink:#E6EEE8; --muted:#97A89C; --line:#2A362E;
+  --accent:#6CCB93; --accent-soft:#183324; --accent-ink:#0B1A11; --warm:#F0A55A; --warm-soft:#3A2814;
+  --good:#5FC27D; --good-soft:#15301F; --bad:#F2776C; --bad-soft:#3D1C1A; --warn:#E3B54B; --warn-soft:#3A2F14;
+  --c1:#B49BFF; --c2:#FF7FA8; --c3:#F5B35E; --c4:#5FD0DC; color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;overflow-x:clip}
+.wrap{max-width:780px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{padding-block:28px 18px}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between}
+.eyebrow{margin:0;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{margin:2px 0 0;font-family:var(--display);font-weight:800;letter-spacing:-.025em;font-size:clamp(30px,6vw,40px);line-height:1.05}
+.tally{font-family:var(--mono);font-size:13px;color:var(--muted);text-align:right}
+.tally b{display:block;font-size:26px;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.tally button{border:0;background:none;color:var(--muted);font:12px var(--mono);text-decoration:underline;cursor:pointer;padding:0}
+nav.tabs{display:flex;gap:4px;padding:4px;background:var(--sunk);border:1px solid var(--line);border-radius:12px;overflow-x:auto}
+nav.tabs button{flex:1 0 auto;border:0;background:transparent;color:var(--muted);font:600 15px var(--body);padding:10px 14px;border-radius:9px;cursor:pointer;white-space:nowrap}
+nav.tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+main{padding-block:16px 48px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:600 14px var(--body);padding:6px 12px;border-radius:999px;cursor:pointer}
+.chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.count{font-family:var(--mono);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px clamp(16px,4vw,28px);display:grid;gap:14px;min-width:0}
+.label{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0}
+.label .again{color:var(--warn)}
+.q{font-size:clamp(18px,3.4vw,22px);font-weight:600;line-height:1.4;margin:0}
+.q .hint{display:block;font-size:15px;font-weight:500;color:var(--muted);margin-top:4px}
+.tip{font-size:14px;color:var(--muted);margin:0}
+.choices{display:grid;gap:8px}
+.choice{display:flex;gap:12px;align-items:center;text-align:left;border:1.5px solid var(--line);background:var(--sunk);color:var(--ink);font:500 17px var(--body);padding:12px 14px;border-radius:10px;cursor:pointer}
+.choice:hover:not([disabled]){border-color:var(--accent)}
+.choice .k{font-family:var(--mono);font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:1px 6px;flex:none}
+.choice.right{border-color:var(--good);background:var(--good-soft)} .choice.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.choice[disabled]{cursor:default}
+input[type=text],textarea{width:100%;font:500 18px var(--body);color:var(--ink);background:var(--sunk);border:1.5px solid var(--line);border-radius:10px;padding:11px 13px}
+textarea{min-height:150px;resize:vertical;line-height:1.5;font-size:17px}
+input:focus,textarea:focus{outline:none;border-color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:600 15px var(--body);padding:9px 16px;border-radius:10px;cursor:pointer;min-height:42px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.ghost{border-color:transparent;color:var(--muted);padding-inline:8px}
+button:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
+.kbd{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.fb{border-radius:10px;padding:12px 14px;display:grid;gap:4px}
+.fb p{margin:0}
+.fb.ok{background:var(--good-soft)} .fb.no{background:var(--bad-soft)} .fb.mid{background:var(--warn-soft)}
+.fb strong{font-size:15px} .fb.ok strong{color:var(--good)} .fb.no strong{color:var(--bad)} .fb.mid strong{color:var(--warn)}
+.fb .ans{font-size:18px;font-weight:700}
+.fb .why{font-size:15px;color:var(--muted)}
+/* learn */
+.learn{display:grid;gap:14px}
+.learn h2{margin:0;font:700 20px var(--display);letter-spacing:-.01em}
+.learn h3{margin:4px 0 0;font:700 16px var(--display)}
+.learn p{margin:0}
+.learn ul{margin:0;padding-left:20px}
+.learn li{margin-bottom:3px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500}
+td:first-child{font-weight:700;white-space:nowrap}
+.def{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:4px 14px;padding:7px 0;border-top:1px solid var(--line);font-size:15px}
+@media (max-width:480px){.def{grid-template-columns:minmax(0,1fr)}}
+.extra{font-family:var(--mono);font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:0 5px;margin-left:6px;vertical-align:1px}
+.model-cell svg{width:100%;max-width:600px;height:auto;display:block;margin:0 auto}
+.stages{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.stagetxt{background:var(--sunk);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:4px}
+.stagetxt b.nm{font:700 18px var(--display)}
+.stagetxt .ct{font-size:15px;color:var(--muted)}
+.cyc{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:2px}
+.cyc span{background:var(--accent-soft)}.cyc span.on{background:var(--accent)}
+.cycl{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;color:var(--muted);gap:8px}
+/* explain */
+.ideas{display:grid;gap:6px;font-size:15px}
+.idea{display:flex;gap:8px;align-items:flex-start}
+.idea i{font-style:normal;font-weight:700;width:18px;flex:none}
+.idea.hit i{color:var(--good)} .idea.miss i{color:var(--bad)}
+.model{background:var(--sunk);border-radius:10px;padding:12px 14px;font-size:15px}
+@media (max-width:560px){.tally{text-align:left;width:100%}}
+@media (prefers-reduced-motion:no-preference){.fb{animation:pop .18s ease-out}@keyframes pop{from{transform:translateY(3px);opacity:.4}to{transform:none;opacity:1}}
+ .model-cell svg{transition:opacity .25s}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap head">
+    <div>
+      <p class="eyebrow">Biology · Cell Division</p>
+      <h1>Cell Division Lab</h1>
+    </div>
+    <div class="tally"><b id="tally">0 / 0</b>right this session · <button id="reset">reset</button></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" id="tab-learn" data-tab="learn" aria-selected="true">Learn</button>
+    <button role="tab" id="tab-mc" data-tab="mc" aria-selected="false">Multiple choice</button>
+    <button role="tab" id="tab-vocab" data-tab="vocab" aria-selected="false">Vocab</button>
+    <button role="tab" id="tab-co" data-tab="co" aria-selected="false">Count &amp; order</button>
+    <button role="tab" id="tab-sort" data-tab="sort" aria-selected="false">Sort it</button>
+    <button role="tab" id="tab-explain" data-tab="explain" aria-selected="false">Explain it</button>
+  </nav>
+</div>
+
+<main class="wrap">
+  <section id="pane-learn" role="tabpanel" aria-labelledby="tab-learn"><div class="learn" id="learn"></div></section>
+  <section id="pane-mc" role="tabpanel" aria-labelledby="tab-mc" hidden><div class="bar"><div class="chips" id="mc-chips"></div><span class="count" id="mc-count"></span></div><div id="mc-card"></div></section>
+  <section id="pane-vocab" role="tabpanel" aria-labelledby="tab-vocab" hidden><div class="bar"><div class="chips" id="vocab-chips"></div><span class="count" id="vocab-count"></span></div><div id="vocab-card"></div></section>
+  <section id="pane-co" role="tabpanel" aria-labelledby="tab-co" hidden><div class="bar"><div class="chips" id="co-chips"></div><span class="count" id="co-count"></span></div><div id="co-card"></div></section>
+  <section id="pane-sort" role="tabpanel" aria-labelledby="tab-sort" hidden><div class="bar"><div class="chips" id="sort-chips"></div><span class="count" id="sort-count"></span></div><div id="sort-card"></div></section>
+  <section id="pane-explain" role="tabpanel" aria-labelledby="tab-explain" hidden><div class="bar"><div class="chips" id="ex-chips"></div><span class="count" id="ex-count"></span></div><div id="ex-card"></div></section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const uniq=a=>[...new Set(a)];
+const store={get(k,d){try{const v=localStorage.getItem('division:'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem('division:'+k,JSON.stringify(v));}catch(e){}}};
+
+/* ================= DATA ================= */
+// [term, definition, aliases, on the objective sheet?]
+const VOCAB=[
+ ['Cell division','The process of one parent cell splitting into two daughter cells. Cells divide to grow, to repair and replace damaged cells, and to reproduce.',['division'],1],
+ ['Cell cycle','The repeating series of events in a cell’s life: interphase (G1, S, G2), then mitosis and cytokinesis.',['cycle'],1],
+ ['Centriole','A small structure in animal cells that moves to one end (pole) of the cell during prophase and helps organize the spindle fibers.',['centrioles'],1],
+ ['Anaphase','The third stage of mitosis: sister chromatids separate and are pulled to opposite poles of the cell.',[],1],
+ ['Cytokinesis','The division of the cytoplasm after mitosis, which splits one cell into two separate daughter cells.',['cytokenesis'],1],
+ ['Chromosomes','Tightly coiled strands of DNA and protein that carry genes. They become visible during mitosis. Human body cells have 46.',['chromosome'],1],
+ ['Mitosis','The division of the nucleus so each new cell gets an identical, complete set of chromosomes. Its four stages are prophase, metaphase, anaphase, and telophase.',[],1],
+ ['Prophase','The first stage of mitosis: chromatin condenses into chromosomes, the nuclear envelope breaks down, centrioles move apart, and the spindle forms.',[],1],
+ ['Metaphase','The second stage of mitosis: chromosomes line up across the middle of the cell, attached to spindle fibers.',[],1],
+ ['Interphase','The longest part of the cell cycle, between divisions: the cell grows (G1), copies its DNA (S), and gets ready to divide (G2).',[],1],
+ ['Sister chromatids','The two identical copies of a chromosome made when DNA is copied in S phase. They stay joined at the centromere until anaphase.',['sister chromatid','chromatids','chromatid'],1],
+ ['Chromatin','The loose, uncoiled form of DNA found in the nucleus during interphase.',[],1],
+ ['Telophase','The last stage of mitosis: chromosomes reach the poles and uncoil, two new nuclear envelopes form, and the spindle breaks down.',[],1],
+ ['Centromere','The spot where two sister chromatids are held together. Spindle fibers attach here.',['centromeres'],0],
+ ['Spindle fibers','Protein fibers that stretch across the cell during mitosis, attach to chromosomes, and pull the chromatids apart.',['spindle','spindle fiber'],0],
+ ['Nuclear envelope','The membrane around the nucleus. It breaks down in prophase and re-forms in telophase.',['nuclear membrane'],0],
+ ['S phase','The part of interphase when DNA is copied (synthesis), so each chromosome becomes two sister chromatids.',['synthesis','s'],0],
+ ['Cleavage furrow','The pinched-in groove in the cell membrane that splits an animal cell in two during cytokinesis.',['furrow'],0],
+ ['Cell plate','The structure that forms down the middle of a dividing plant cell during cytokinesis and becomes the new cell wall.',[],0],
+ ['Daughter cells','The two new cells made when a parent cell divides. After mitosis they are identical to the parent.',['daughter cell'],0],
+];
+const STAGES=['Interphase','Prophase','Metaphase','Anaphase','Telophase','Cytokinesis'];
+
+/* ================= grading helpers ================= */
+const clean=s=>String(s).toLowerCase().replace(/[’`]/g,"'").replace(/\s+/g,' ').replace(/^[\s.!?,;:]+|[\s.!?,;:]+$/g,'').trim();
+function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c;}return p[n];}
+function check(it,typed){
+  if(it.check) return it.check(typed);
+  const t=clean(typed), alts=it.ans.map(clean);
+  if(alts.includes(t)) return {r:'ok'};
+  if(alts.some(a=>a.length>5&&lev(a,t)<=(a.length>12?2:1))) return {r:'ok',msg:'Watch the spelling.'};
+  return {r:'no'}; }
+const numCheck=(n,base)=>typed=>{ const m=clean(typed).match(/\d+/); if(!m) return {r:'no',msg:'Type a number.'}; const v=+m[0];
+  if(v===n) return {r:'ok'};
+  if(base&&n===base&&v===base/2) return {r:'no',msg:'That’s half. Mitosis keeps the chromosome number the same. (Halving happens in meiosis, a different process.)'};
+  if(base&&n===base&&v===base*2) return {r:'no',msg:'That’s the number of sister chromatids, not chromosomes.'};
+  if(base&&n===base*2&&v===base) return {r:'no',msg:'That’s the chromosome count. Each chromosome is 2 sister chromatids after S phase.'};
+  return {r:'no'}; };
+const PMAT=['prophase','metaphase','anaphase','telophase'];
+const orderCheck=typed=>{ const t=clean(typed);
+  const words=t.split(/[^a-z]+/).filter(Boolean).map(w=>{ let best=null; PMAT.forEach(p=>{ if(lev(p,w)<=2) best=p; }); return best; }).filter(Boolean);
+  if(words.length!==4) return {r:'no',msg:'Name all four stages of mitosis (interphase and cytokinesis aren’t part of mitosis).'};
+  if(words.join()===PMAT.join()) return {r:'ok'};
+  if(new Set(words).size===4) return {r:'no',msg:'All four stages are there, but the order is off.'};
+  return {r:'no'}; };
+
+/* ================= UI pieces ================= */
+let TALLY=store.get('tally',{r:0,t:0});
+const drawTally=()=>{$('#tally').textContent=`${TALLY.r} / ${TALLY.t}`;};
+const bump=(ok,undo)=>{ if(undo){TALLY.r++;} else {TALLY.t++; if(ok) TALLY.r++;} store.set('tally',TALLY); drawTally(); };
+$('#reset').onclick=()=>{TALLY={r:0,t:0};store.set('tally',TALLY);drawTally();}; drawTally();
+function chips(id,opts,k,onChange){ let cur=store.get(k,Object.keys(opts)[0]); if(!(cur in opts)) cur=Object.keys(opts)[0];
+  const draw=()=>{ $('#'+id).innerHTML=Object.entries(opts).map(([x,l])=>`<button class="chip" data-k="${x}" aria-pressed="${String(cur)===String(x)}">${l}</button>`).join('');
+    document.querySelectorAll('#'+id+' .chip').forEach(c=>c.onclick=()=>{ cur=c.dataset.k; store.set(k,cur); draw(); onChange(); }); };
+  draw(); return ()=>cur; }
+function mc(q,a,pool,why,label,fixed){ const d=shuffle(uniq(pool).filter(x=>x!==a)).slice(0,3); return {q,a,choices:fixed?[...fixed]:shuffle([a,...d]),why,label,fixed:!!fixed}; }
+const typed=(q,ans,why,label,extra={})=>({q,ans:Array.isArray(ans)?ans:[ans],why,label,...extra});
+
+/* ================= drill engine ================= */
+let ACTIVE=null;
+function drill(id,gens){
+  const getK=chips(id+'-chips',Object.fromEntries(Object.entries(gens).map(([k,g])=>[k,g.label])),id+'K',()=>{S.pending=[];S.r=0;S.t=0;next();});
+  const S={pending:[],cur:null,state:'ask',typed:'',res:null,r:0,t:0,last:''};
+  const gen=()=>{ let k=getK(); if(k==='mix') k=pick(Object.keys(gens).filter(x=>x!=='mix')); for(let i=0;i<12;i++){ const it=gens[k].fn(); if(it.q!==S.last) return it; } return gens[k].fn(); };
+  function next(){ S.pending.forEach(p=>p.w--); const d=S.pending.findIndex(p=>p.w<=0); let it;
+    if(d>=0){ it={...S.pending.splice(d,1)[0].it,again:true}; if(it.choices&&!it.fixed) it.choices=shuffle(it.choices); } else it=gen();
+    S.cur=it; S.last=it.q; S.state='ask'; S.typed=''; S.res=null; S.pick=null; render(); }
+  function finish(ok){ S.t++; if(ok) S.r++; else S.pending.push({it:S.cur,w:3}); bump(ok); S.state='done'; render(); }
+  function render(){ const it=S.cur, el=$('#'+id+'-card'), done=S.state==='done';
+    $('#'+id+'-count').textContent=`${S.r} / ${S.t}${S.pending.length?` · ${S.pending.length} coming back`:''}`;
+    let body='';
+    if(it.choices){ body=`<div class="choices">${it.choices.map((c,i)=>{ let cls=''; if(done){ if(c===it.a) cls='right'; else if(c===S.pick) cls='wrong'; }
+        return `<button class="choice ${cls}" data-i="${i}" ${done?'disabled':''}><span class="k">${i+1}</span><span>${c}</span></button>`; }).join('')}</div>`; }
+    else { body=`<label for="${id}-in" style="position:absolute;left:-9999px">Your answer</label><input type="text" id="${id}-in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${it.ph||'Type your answer'}" value="${esc(S.typed)}" ${done?'readonly':''}>`; }
+    let fb='';
+    if(done){ const r=S.res||{}, ok=r.r==='ok'||r.r==='over';
+      const head= r.r==='ok'?(r.msg?'Right. '+r.msg:'Right.'): r.r==='over'?'Counted as right.': r.r==='skip'?'Here it is:':'Not quite.';
+      const ans=it.choices?it.a:it.show||esc(it.ans.join(' · '));
+      fb=`<div class="fb ${ok?'ok':'no'}"><strong>${head}</strong>${r.msg&&!ok?`<p>${r.msg}</p>`:''}${(!ok||!it.choices)?`<p class="ans">${ans}</p>`:''}${it.why?`<p class="why">${it.why}</p>`:''}${!ok?'<p class="why">This one comes back in a few questions.</p>':''}</div>`; }
+    const btns= done? `<button class="btn primary" id="${id}-next">Next</button>${!it.choices&&S.res&&S.res.r==='no'?`<button class="btn ghost" id="${id}-over">I was right, count it</button>`:''}<span class="kbd">Enter</span>`
+      : it.choices? `<span class="kbd">Press 1–${it.choices.length}</span>` : `<button class="btn primary" id="${id}-check">Check</button><button class="btn ghost" id="${id}-skip">Show me</button><span class="kbd">Enter</span>`;
+    el.innerHTML=`<div class="card"><p class="label">${it.again?'<span class="again">↻ again · </span>':''}${it.label||''}</p><p class="q">${it.q}</p>${body}${fb}<div class="row">${btns}</div></div>`;
+    if(it.choices&&!done) el.querySelectorAll('.choice').forEach(b=>b.onclick=()=>choose(+b.dataset.i));
+    if(!it.choices&&!done){ const inp=$('#'+id+'-in'); if(ACTIVE===D[id]) inp.focus(); inp.oninput=()=>S.typed=inp.value;
+      inp.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); submit(); } };
+      $('#'+id+'-check').onclick=submit; $('#'+id+'-skip').onclick=()=>{ S.res={r:'skip'}; finish(false); }; }
+    if(done){ const n=$('#'+id+'-next'); n.onclick=next; if(ACTIVE===D[id]) n.focus(); const o=$('#'+id+'-over'); if(o) o.onclick=()=>{ S.res={r:'over'}; S.r++; S.pending.pop(); bump(true,true); render(); }; }
+  }
+  function submit(){ if(!S.typed.trim()){ $('#'+id+'-in').focus(); return; } S.res=check(S.cur,S.typed); finish(S.res.r==='ok'); }
+  function choose(i){ if(S.state!=='ask') return; S.pick=S.cur.choices[i]; S.res={r:S.pick===S.cur.a?'ok':'no'}; finish(S.res.r==='ok'); }
+  return {next,onKey:e=>{ if(S.state==='ask'&&S.cur.choices&&/^[1-9]$/.test(e.key)&&e.target.tagName!=='INPUT'&&e.target.tagName!=='TEXTAREA'){ const i=+e.key-1; if(i<S.cur.choices.length){ e.preventDefault(); choose(i);} } }};
+}
+
+/* ================= question banks ================= */
+const B=(q,a,w,why)=>[q,a,w,why||''];
+const WHYQ=[
+ B('Which of these is a reason cells divide?','So an organism can grow',['So the cell can change its DNA','So the cell can stop using energy','So chromosomes can be destroyed'],'Organisms grow by making more cells, not by making each cell huge.'),
+ B('Which is NOT a reason cells divide?','To give the daughter cells different DNA from the parent',['To let the organism grow','To repair and replace damaged cells','For a single-celled organism to reproduce'],'Mitosis makes identical copies, so changing DNA is not a goal.'),
+ B('Why is it a problem for a cell to get too big?','Its volume grows faster than its surface area, so the membrane can’t move materials in and out fast enough',['The cell wall gets too thick','It runs out of chromosomes','It can no longer divide'],'More volume means more need for food and oxygen, but not enough membrane to bring it in.'),
+ B('As a cell grows larger, its surface-area-to-volume ratio…','gets smaller',['gets larger','stays the same','doubles'],'Volume increases faster than surface area, so the ratio drops.'),
+ B('Why does a very large cell have trouble with its DNA?','One copy of DNA can’t make enough instructions for the whole huge cell',['The DNA breaks apart','The DNA leaves the nucleus','It has too many copies of DNA'],'This is sometimes called “DNA overload.”'),
+ B('A scraped knee heals because…','cells near the wound divide to replace the damaged ones',['the old cells grow back their missing parts','new cells come from the blood only','cells stop dividing'],'Repair and replacement is one of the main reasons for cell division.'),
+ B('How does a single-celled organism like an amoeba reproduce?','It divides into two new cells',['It lays eggs','It joins with another cell','It grows a new nucleus'],'For one-celled organisms, cell division is reproduction.'),
+ B('Instead of one cell growing huge, a large organism grows by…','making more cells',['making each cell bigger','adding more DNA to each cell','stopping cell division'],''),
+];
+const CYCQ=[
+ B('What are the two main parts of the cell cycle?','Interphase and the M phase (mitosis + cytokinesis)',['Prophase and telophase','Mitosis and meiosis','G1 and G2'],''),
+ B('Where does a cell spend most of its life?','Interphase',['Prophase','Metaphase','Cytokinesis'],'Interphase is about 90% of the cell cycle.'),
+ B('During which part of the cycle is DNA copied?','S phase of interphase',['G1 phase','Prophase','Anaphase'],'S stands for synthesis: each chromosome is copied into two sister chromatids.'),
+ B('What happens during G1?','The cell grows and does its normal job',['DNA is copied','Chromosomes line up','The cytoplasm splits'],''),
+ B('What happens during G2?','The cell gets ready to divide, making proteins and organelles it needs',['DNA is copied','The nucleus divides','Sister chromatids separate'],''),
+ B('During interphase, DNA is in the form of…','chromatin',['X-shaped chromosomes','spindle fibers','a cell plate'],'It’s loose and spread out, so you can’t see separate chromosomes.'),
+ B('Is interphase a “resting” stage?','No, the cell is growing and copying its DNA',['Yes, nothing happens','Yes, the cell is asleep','No, the nucleus is dividing'],''),
+ B('What comes right after interphase?','Prophase',['Metaphase','Telophase','Cytokinesis'],''),
+ B('Which correctly lists the order of the cell cycle?','Interphase → mitosis → cytokinesis',['Mitosis → interphase → cytokinesis','Cytokinesis → mitosis → interphase','Mitosis → cytokinesis → mitosis'],''),
+];
+const MITQ=[
+ B('What is the goal of mitosis?','To divide the nucleus so each new cell gets an identical, complete set of chromosomes',['To cut the chromosome number in half','To make sex cells','To make the cell bigger'],''),
+ B('What are the four stages of mitosis, in order?','Prophase, metaphase, anaphase, telophase',['Interphase, prophase, metaphase, anaphase','Prophase, anaphase, metaphase, telophase','Metaphase, prophase, telophase, anaphase'],'PMAT. Interphase happens before mitosis.'),
+ B('Chromatin condenses into chromosomes and the nuclear envelope breaks down. Which stage?','Prophase',['Metaphase','Anaphase','Telophase'],'P is for prepare.'),
+ B('Chromosomes line up across the middle of the cell. Which stage?','Metaphase',['Prophase','Anaphase','Telophase'],'M is for middle.'),
+ B('Sister chromatids separate and move to opposite poles. Which stage?','Anaphase',['Metaphase','Prophase','Telophase'],'A is for apart.'),
+ B('Two new nuclear envelopes form and the chromosomes uncoil. Which stage?','Telophase',['Anaphase','Prophase','Metaphase'],'T is for two nuclei.'),
+ B('What do centrioles do during mitosis?','Move to opposite poles and help organize the spindle fibers',['Copy the DNA','Form the nuclear envelope','Split the cytoplasm'],''),
+ B('Where do spindle fibers attach to a chromosome?','At the centromere',['At the nuclear envelope','At the end of each arm','At the cell membrane'],''),
+ B('What are sister chromatids?','Two identical copies of one chromosome, joined at the centromere',['Two different chromosomes','The two daughter cells','Two centrioles'],''),
+ B('Telophase is a lot like ___ in reverse.','prophase',['metaphase','anaphase','interphase'],'Prophase takes the nucleus apart; telophase rebuilds it.'),
+ B('During anaphase, what pulls the chromatids apart?','Spindle fibers shortening',['The nuclear envelope','The cell plate','Chromatin'],''),
+];
+const CYTQ=[
+ B('What happens during cytokinesis?','The cytoplasm divides, making two separate cells',['The DNA is copied','The chromosomes line up','The nucleus divides'],''),
+ B('What is the difference between mitosis and cytokinesis?','Mitosis divides the nucleus; cytokinesis divides the cytoplasm',['They are the same thing','Mitosis divides the cytoplasm; cytokinesis divides the nucleus','Cytokinesis copies DNA'],''),
+ B('How does an animal cell divide its cytoplasm?','The membrane pinches in at a cleavage furrow',['It builds a cell plate','It grows a cell wall','It doesn’t divide its cytoplasm'],''),
+ B('How does a plant cell divide its cytoplasm?','A cell plate forms down the middle',['The membrane pinches in','The cell wall dissolves','The nucleus splits the cell'],''),
+ B('Why can’t a plant cell just pinch in two?','It has a rigid cell wall',['It has no cell membrane','It has no cytoplasm','It has too many chromosomes'],''),
+ B('A parent cell has 46 chromosomes. After mitosis and cytokinesis, each daughter cell has…','46',['23','92','12'],'Same number as the parent.'),
+ B('How do the daughter cells compare to the parent cell?','Same chromosome number and genetically identical',['Half the chromosomes','Double the chromosomes','Same number but different DNA'],''),
+ B('How do the two daughter cells compare to each other?','They are genetically identical',['One gets more chromosomes','They have completely different DNA','One has no nucleus'],''),
+ B('Why do daughter cells end up with the same chromosomes as the parent?','DNA is copied in S phase, then the copies are split evenly in anaphase',['They get new DNA from food','The parent gives away half its DNA','Chromosomes grow back after division'],''),
+];
+const BANKS={why:WHYQ,cyc:CYCQ,mit:MITQ,cyt:CYTQ};
+const LBL={why:'Why cells divide',cyc:'Cell cycle',mit:'Mitosis',cyt:'Cytokinesis & daughter cells'};
+const fromBank=k=>()=>{ const [q,a,w,why]=pick(BANKS[k]); return mc(q,a,w,why,LBL[k]); };
+function vocabMC(){ const v=pick(VOCAB.filter(x=>x[3]||Math.random()<.35)); return Math.random()<.5? mc(esc(v[1]),v[0],VOCAB.map(x=>x[0]),'','Vocab') : mc(`What is <b>${esc(v[0])}</b>?`,v[1],VOCAB.map(x=>x[1]),'','Vocab'); }
+
+/* --- vocab typed --- */
+function vocabTyped(core){ return ()=>{ const pool=core?VOCAB.filter(v=>v[3]):VOCAB; const v=pick(pool);
+  return typed(esc(v[1]),[v[0],...v[2]],'',core?'Objective-sheet vocab':'All vocab',{show:esc(v[0]),ph:'Type the term'}); }; }
+
+/* --- count & order --- */
+const ORG=[['human',46],['dog',78],['cat',38],['fruit fly',8],['onion',16],['corn',20],['pea plant',14],['horse',64],['chicken',78],['potato',48],['rice',24]];
+const CT=[
+ [(o,n)=>`A ${o} body cell has <b>${n}</b> chromosomes. After mitosis and cytokinesis, how many chromosomes are in <b>each daughter cell</b>?`,n=>n,'n','Daughter cells get the same number as the parent.'],
+ [(o,n)=>`A ${o} body cell has <b>${n}</b> chromosomes. After S phase, how many <b>sister chromatids</b> are in the cell?`,n=>2*n,'2n','Every chromosome was copied, so each one is now 2 sister chromatids.'],
+ [(o,n)=>`A ${o} body cell has <b>${n}</b> chromosomes. During <b>metaphase</b>, how many chromosomes line up in the middle?`,n=>n,'n','They’re still sister-chromatid pairs, so they count as the original number of chromosomes.'],
+ [(o,n)=>`A ${o} body cell has <b>${n}</b> chromosomes. During <b>anaphase</b>, how many chromosomes move toward <b>each pole</b>?`,n=>n,'n','The chromatids split evenly: one full set goes to each side.'],
+ [(o,n)=>`Each daughter cell of a dividing ${o} cell has <b>${n}</b> chromosomes. How many did the <b>parent cell</b> have?`,n=>n,'n','Mitosis keeps the number the same.'],
+ [(o,n)=>`A ${o} cell with <b>${n}</b> chromosomes divides, and then both daughter cells divide again. How many chromosomes are in <b>each</b> of the 4 cells?`,n=>n,'n','Every round of mitosis keeps the same number.'],
+ [(o,n)=>`A ${o} body cell with <b>${n}</b> chromosomes goes through one round of mitosis and cytokinesis. How many <b>daughter cells</b> are made?`,()=>2,'',''],
+];
+function countQ(){ const [o,n]=pick(ORG), [qf,af,kind,why]=pick(CT), a=af(n);
+  return typed(qf(o,n),[String(a)],why,'Chromosome count',{check:numCheck(a,kind?n:0),show:String(a),ph:'Type a number'}); }
+const ORD=['Prophase → Metaphase → Anaphase → Telophase','Metaphase → Prophase → Anaphase → Telophase','Prophase → Anaphase → Metaphase → Telophase','Prophase → Metaphase → Telophase → Anaphase','Telophase → Anaphase → Metaphase → Prophase'];
+function orderQ(){ return pick([
+  ()=>mc('Which list puts the stages of mitosis in order?',ORD[0],ORD.slice(1),'PMAT: Prepare, Middle, Apart, Two.','Put it in order'),
+  ()=>{ const i=Math.floor(Math.random()*STAGES.length), nx=STAGES[(i+1)%STAGES.length]; return mc(`What comes right <b>after</b> ${STAGES[i].toLowerCase()}?`,nx,STAGES.filter(s=>s!==STAGES[i]),i===5?'After cytokinesis, each daughter cell starts its own cycle in interphase.':'','Put it in order'); },
+  ()=>{ const i=1+Math.floor(Math.random()*5), pv=STAGES[i-1]; return mc(`What comes right <b>before</b> ${STAGES[i].toLowerCase()}?`,pv,STAGES.filter(s=>s!==STAGES[i]),'','Put it in order'); },
+  ()=>mc('Which list shows the whole cell cycle in order?','Interphase → Prophase → Metaphase → Anaphase → Telophase → Cytokinesis',['Prophase → Interphase → Metaphase → Anaphase → Telophase → Cytokinesis','Interphase → Metaphase → Prophase → Anaphase → Telophase → Cytokinesis','Cytokinesis → Prophase → Metaphase → Anaphase → Telophase → Interphase'],'','Put it in order'),
+  ()=>typed('Type the four stages of mitosis in order.<span class="hint">Separate them with commas or spaces.</span>',[],'Prepare, Middle, Apart, Two.','Put it in order',{check:orderCheck,show:'Prophase, metaphase, anaphase, telophase',ph:'prophase, ...'})
+ ])(); }
+
+/* --- sort it --- */
+const SORT_ST=[
+ ['DNA is copied','Interphase'],['The cell grows and does its normal job','Interphase'],['DNA is loose chromatin and the nucleus looks normal','Interphase'],['The cell spends most of its life here','Interphase'],
+ ['Chromatin coils up into visible chromosomes','Prophase'],['The nuclear envelope breaks down','Prophase'],['Centrioles move to opposite poles','Prophase'],['Spindle fibers start to form','Prophase'],
+ ['Chromosomes line up across the middle of the cell','Metaphase'],['Spindle fibers attach to each centromere and chromosomes sit at the center','Metaphase'],
+ ['Sister chromatids separate','Anaphase'],['Chromatids are pulled toward opposite poles','Anaphase'],['The centromeres split','Anaphase'],
+ ['Two new nuclear envelopes form','Telophase'],['Chromosomes uncoil back into chromatin at the poles','Telophase'],['The spindle breaks down and there are now two nuclei','Telophase'],
+ ['The cytoplasm splits in two','Cytokinesis'],['A cleavage furrow pinches the cell apart','Cytokinesis'],['A cell plate forms between two plant cells','Cytokinesis']];
+const AP=['Animal cell','Plant cell','Both'];
+const SORT_AP=[['Forms a cleavage furrow','Animal cell'],['Forms a cell plate','Plant cell'],['Membrane pinches in during cytokinesis','Animal cell'],['A new cell wall forms between the daughter cells','Plant cell'],['Has centrioles','Animal cell'],
+ ['Onion root tip cells','Plant cell'],['Human skin cells','Animal cell'],['Whitefish embryo cells','Animal cell'],
+ ['Copies its DNA in S phase','Both'],['Goes through prophase, metaphase, anaphase, telophase','Both'],['Forms spindle fibers','Both'],['Makes two identical daughter cells','Both']];
+const SD=['Same','Different'];
+const SORT_SD=[['Number of chromosomes (daughter vs parent)','Same'],['Genetic information / DNA (daughter vs parent)','Same'],['Number of chromosomes (one daughter vs the other)','Same'],['Kind of cell (a skin cell makes…)','Same'],
+ ['Cell size right after division (daughter vs parent)','Different'],['Amount of cytoplasm right after division (daughter vs parent)','Different'],['Number of cells (before vs after)','Different']];
+const SDWHY={Same:'Mitosis copies the chromosomes exactly and splits them evenly.',Different:'The parent’s cytoplasm is split between two cells, so each starts smaller and then grows in interphase.'};
+const sortIt=(bank,opts,label,whyMap)=>()=>{ const [s,a]=pick(bank); return {q:s,a,choices:[...opts],fixed:true,label,why:whyMap?whyMap[a]:''}; };
+
+/* --- explain it --- */
+const EX=[
+ {q:'Explain the reasons why the cell divides.',ideas:[['Growth: organisms grow by making more cells',/grow/],['Size limit: volume outgrows surface area, so materials can’t move in and out fast enough',/surface area|volume|too (big|large)|size|membrane/],['DNA can’t control a cell that is too big',/dna|nucleus.{0,40}(control|instruction)|overload/],['Repair and replace damaged or worn-out cells',/repair|replac|heal|damag|worn/],['Reproduction in single-celled organisms',/reproduc|offspring|single.?cell|one.?cell|asexual/]],
+  model:'Cells divide for three main reasons. First, growth: a cell can’t just keep getting bigger, because its volume grows faster than its surface area, so the membrane can’t bring in food and oxygen or remove waste fast enough, and one copy of DNA can’t control a huge cell. So organisms grow by making more cells. Second, repair: cells divide to replace damaged or worn-out cells, like when a cut heals. Third, reproduction: single-celled organisms divide to make new organisms.'},
+ {q:'List and briefly describe what happens in each phase of the cell cycle.',ideas:[['Interphase is the longest phase',/interphase/],['G1: the cell grows',/g1|grow/],['S: DNA is copied',/s phase|synthes|replicat|cop(y|ies|ied)/],['G2: the cell prepares to divide',/g2|prepar|get(s)? ready/],['Mitosis: the nucleus divides',/mitosis/],['Cytokinesis: the cytoplasm divides',/cytokinesis/]],
+  model:'The cell cycle has interphase and the M phase. Interphase is the longest part: in G1 the cell grows, in S it copies its DNA, and in G2 it prepares to divide. Then in mitosis the nucleus divides (prophase, metaphase, anaphase, telophase), and in cytokinesis the cytoplasm divides to make two cells.'},
+ {q:'State the goal of mitosis and the four stages of mitosis.',ideas:[['Mitosis divides the nucleus',/nucle/],['Each new cell gets an identical, complete set of chromosomes',/(identical|same|complete|full|exact).{0,50}(chromosome|dna|set|copy|copies)|(chromosome|dna).{0,50}(identical|same)/],['Names all four stages in order: prophase, metaphase, anaphase, telophase',/prophase.*metaphase.*anaphase.*telophase/]],
+  model:'The goal of mitosis is to divide the nucleus so that each of the two new cells gets an identical, complete set of chromosomes. The four stages are prophase, metaphase, anaphase, and telophase.'},
+ {q:'Explain what happens in each stage of mitosis and what happens during cytokinesis.',ideas:[['Prophase: chromosomes condense, nuclear envelope breaks down, spindle forms',/prophase.{0,160}(condens|coil|visible|envelope|spindle|centriole|thick)/],['Metaphase: chromosomes line up in the middle',/metaphase.{0,120}(line|middle|center|centre|equator|plate)/],['Anaphase: sister chromatids separate to opposite poles',/anaphase.{0,120}(separat|apart|pull|pole|split|opposite)/],['Telophase: two nuclei form, chromosomes uncoil',/telophase.{0,140}(nucle|envelope|uncoil|unwind|two|reform|re-form)/],['Cytokinesis: the cytoplasm divides into two cells',/cytokinesis.{0,140}(cytoplasm|split|divid|pinch|furrow|plate|two cells)/]],
+  model:'In prophase, chromatin coils into visible chromosomes made of two sister chromatids, the nuclear envelope breaks down, centrioles move to opposite poles, and spindle fibers form. In metaphase, the chromosomes line up across the middle of the cell, attached to spindle fibers at their centromeres. In anaphase, the sister chromatids separate and are pulled to opposite poles. In telophase, the chromosomes uncoil, a nuclear envelope forms around each set, and the spindle breaks down. During cytokinesis, the cytoplasm divides: animal cells pinch in at a cleavage furrow, and plant cells build a cell plate.'},
+ {q:'Compare the parent cell and the two daughter cells in terms of chromosome number. Same or different?',ideas:[['Same number of chromosomes',/same.{0,40}(number|chromosome|amount)|(number|chromosome|amount).{0,40}same|46.{0,30}46/],['Daughter cells are genetically identical',/identical|same (dna|genetic|genes)|genetically/],['Gives an example (like 46 → 46)',/\d/],['Explains why: DNA copied in S phase, split evenly in anaphase',/s phase|copied|replicat|anaphase|evenly|equal/]],
+  model:'The daughter cells have the same number of chromosomes as the parent cell. For example, a human body cell with 46 chromosomes makes two daughter cells with 46 each. They’re genetically identical to the parent and to each other, because the DNA was copied in S phase and the copies were split evenly in anaphase.'}];
+function explainSetup(){
+  let i=store.get('exI',0); if(i>=EX.length) i=0; const drafts=store.get('exD',{});
+  $('#ex-chips').innerHTML='';
+  function render(state){ const e=EX[i]; $('#ex-count').textContent=`${i+1} of ${EX.length}`;
+    let fb='';
+    if(state){ const t=clean(drafts[i]||''); const hits=e.ideas.map(([,re])=>re.test(t)); const n=hits.filter(Boolean).length;
+      fb=`<div class="fb ${n===hits.length?'ok':n>=Math.ceil(hits.length/2)?'mid':'no'}"><strong>${n} of ${hits.length} key ideas found</strong><div class="ideas">${e.ideas.map(([l],k)=>`<div class="idea ${hits[k]?'hit':'miss'}"><i>${hits[k]?'✓':'✗'}</i><span>${l}</span></div>`).join('')}</div></div><div class="model"><b>Model answer:</b> ${e.model}</div><p class="tip">The checker looks for key words, so read the model answer to see if you really covered each idea.</p>`; }
+    $('#ex-card').innerHTML=`<div class="card"><p class="label">Objective ${i+1}</p><p class="q">${e.q}</p><label for="ex-in" style="position:absolute;left:-9999px">Your answer</label><textarea id="ex-in" placeholder="Explain it in your own words, like you would on the test.">${esc(drafts[i]||'')}</textarea>${fb}
+      <div class="row"><button class="btn primary" id="ex-check">Check my answer</button><button class="btn" id="ex-prev">Previous</button><button class="btn" id="ex-next">Next</button></div></div>`;
+    const ta=$('#ex-in'); ta.oninput=()=>{ drafts[i]=ta.value; store.set('exD',drafts); };
+    $('#ex-check').onclick=()=>{ if(!ta.value.trim()){ ta.focus(); return; } render(true); };
+    $('#ex-prev').onclick=()=>{ i=(i-1+EX.length)%EX.length; store.set('exI',i); render(false); };
+    $('#ex-next').onclick=()=>{ i=(i+1)%EX.length; store.set('exI',i); render(false); }; }
+  render(false); }
+
+/* ================= LEARN: dividing-cell model ================= */
+const CC=['var(--c1)','var(--c2)','var(--c3)','var(--c4)'];
+const Xc=(x,y,l,c)=>`<g transform="translate(${x} ${y})"><rect x="-4.5" y="${-l/2}" width="9" height="${l}" rx="4.5" fill="${c}" transform="rotate(-15)"/><rect x="-4.5" y="${-l/2}" width="9" height="${l}" rx="4.5" fill="${c}" transform="rotate(15)"/><circle r="4" fill="var(--ink)"/></g>`;
+const Xr=(x,y,l,c,r)=>`<g transform="rotate(${r} ${x} ${y})">${Xc(x,y,l,c)}</g>`;
+const Vc=(x,y,l,c,d)=>{const s=l*.32,h=l*.42;return `<path d="M${x-d*s} ${y-h}L${x} ${y}L${x-d*s} ${y+h}" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${x}" cy="${y}" r="4" fill="var(--ink)"/>`};
+const cen=(x,y)=>`<g fill="var(--accent)"><rect x="${x-9}" y="${y-3.5}" width="18" height="7" rx="2"/><rect x="${x-3.5}" y="${y-9}" width="7" height="18" rx="2"/></g>`;
+const aster=(x,y)=>{let s='';for(let i=0;i<12;i++){const a=i*Math.PI/6;s+=`<line x1="${(x+Math.cos(a)*13).toFixed(1)}" y1="${(y+Math.sin(a)*13).toFixed(1)}" x2="${(x+Math.cos(a)*30).toFixed(1)}" y2="${(y+Math.sin(a)*30).toFixed(1)}"/>`}return `<g stroke="var(--muted)" stroke-width="1.5">${s}</g>${cen(x,y)}`};
+const fib=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--muted)" stroke-width="1.5" opacity=".8"/>`;
+const chromatin=(cx,cy,r,seed)=>{let s=seed,out='';const rnd=()=>(s=s*16807%2147483647)/2147483647;
+  CC.forEach(c=>{const p=[];for(let i=0;i<7;i++){const a=rnd()*6.283,d=Math.sqrt(rnd())*r*.72;p.push([cx+Math.cos(a)*d,cy+Math.sin(a)*d])}
+    let d=`M${p[0][0].toFixed(1)} ${p[0][1].toFixed(1)}`;for(let i=1;i<p.length-1;i++){const m=[(p[i][0]+p[i+1][0])/2,(p[i][1]+p[i+1][1])/2];d+=`Q${p[i][0].toFixed(1)} ${p[i][1].toFixed(1)} ${m[0].toFixed(1)} ${m[1].toFixed(1)}`}
+    out+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round" opacity=".9"/>`});return out};
+const nuc=(x,y,r,dash)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="3" ${dash?'stroke-dasharray="10 9"':''}/>`;
+const cellE=(rx,ry)=>`<ellipse cx="300" cy="190" rx="${rx}" ry="${ry}" fill="var(--warm-soft)" stroke="var(--warm)" stroke-width="4"/>`;
+const lab=(x,y,t)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="15" font-weight="600" fill="var(--muted)" style="paint-order:stroke;stroke:var(--surface);stroke-width:5px">${t}</text>`;
+const LN=[58,58,38,38];
+const DRAW=[
+ ()=>cellE(230,150)+nuc(300,190,86)+chromatin(300,190,86,7)+`<circle cx="330" cy="160" r="15" fill="var(--accent)" opacity=".45"/>`+cen(440,105)+cen(458,120)+lab(300,305,'chromatin in the nucleus'),
+ ()=>{let s=cellE(232,150)+nuc(300,190,90,1);[[262,158,20],[338,160,-25],[272,228,-10],[334,226,30]].forEach((p,i)=>s+=Xr(p[0],p[1],LN[i],CC[i],p[2]));return s+fib(180,190,240,190)+fib(420,190,360,190)+aster(150,190)+aster(450,190)+lab(300,322,'nuclear envelope breaking down')},
+ ()=>{let s=cellE(240,150);const ys=[100,158,216,274];s+=`<line x1="300" y1="56" x2="300" y2="324" stroke="var(--muted)" stroke-dasharray="4 6" stroke-width="1.5"/>`;ys.forEach(y=>s+=fib(95,190,300,y)+fib(505,190,300,y));ys.forEach((y,i)=>s+=Xc(300,y,LN[i],CC[i]));return s+aster(95,190)+aster(505,190)+lab(300,358,'lined up in the middle')},
+ ()=>{let s=cellE(256,140);const ys=[112,162,212,262];ys.forEach(y=>s+=fib(78,190,196,y)+fib(522,190,404,y));ys.forEach((y,i)=>s+=Vc(196,y,LN[i],CC[i],-1)+Vc(404,y,LN[i],CC[i],1));return s+aster(78,190)+aster(522,190)+lab(300,350,'pulled to opposite poles')},
+ ()=>`<path d="M300 118C222 34 36 56 36 190C36 324 222 346 300 262C378 346 564 324 564 190C564 56 378 34 300 118Z" fill="var(--warm-soft)" stroke="var(--warm)" stroke-width="4"/>`+nuc(172,190,64)+chromatin(172,190,64,11)+nuc(428,190,64)+chromatin(428,190,64,23)+cen(80,122)+cen(520,122)+lab(300,358,'two nuclei form'),
+ ()=>`<ellipse cx="158" cy="190" rx="132" ry="112" fill="var(--warm-soft)" stroke="var(--warm)" stroke-width="4"/><ellipse cx="442" cy="190" rx="132" ry="112" fill="var(--warm-soft)" stroke="var(--warm)" stroke-width="4"/>`+nuc(158,190,56)+chromatin(158,190,56,7)+nuc(442,190,56)+chromatin(442,190,56,7)+cen(225,120)+cen(509,120)+lab(158,334,'daughter cell')+lab(442,334,'daughter cell')
+];
+const STXT=[
+ ['Interphase','G1: the cell grows. S: DNA is copied, so each chromosome becomes 2 sister chromatids. G2: it gets ready to divide.','4 chromosomes in this model cell (a human cell has 46).'],
+ ['Prophase','Chromatin coils into X-shaped chromosomes. The nuclear envelope breaks down. Centrioles move to the poles and the spindle forms.','4 chromosomes, each = 2 sister chromatids.'],
+ ['Metaphase','Chromosomes line up across the middle. Spindle fibers attach to each centromere.','4 chromosomes lined up.'],
+ ['Anaphase','Centromeres split. Sister chromatids separate and are pulled to opposite poles.','4 chromosomes head to each pole.'],
+ ['Telophase','Chromosomes uncoil at the poles. A nuclear envelope forms around each set. The spindle breaks down.','4 chromosomes in each new nucleus.'],
+ ['Cytokinesis','The cytoplasm splits. Animal cells pinch in (cleavage furrow); plant cells build a cell plate.','Parent 4 → each daughter 4. Same number, same DNA.']];
+const vocRows=VOCAB.map(v=>`<div class="def"><b>${esc(v[0])}${v[3]?'':'<span class="extra">extra</span>'}</b><span>${esc(v[1])}</span></div>`).join('');
+$('#learn').innerHTML=`
+<div class="card model-cell"><h2>Watch a cell divide</h2>
+<p>Step through the cell cycle. This model cell has 4 chromosomes; each colour is one chromosome so you can follow it.</p>
+<svg id="cellsvg" viewBox="0 0 600 380" role="img" aria-label="Model cell at the selected stage"></svg>
+<div class="cyc" aria-hidden="true">${STAGES.map((s,i)=>`<span style="flex:${i?1:5}"></span>`).join('')}</div>
+<div class="cycl"><span>Interphase (~90% of the cycle)</span><span>Mitosis + cytokinesis</span></div>
+<div class="stages" id="stagebtns">${STAGES.map((s,i)=>`<button class="chip" data-i="${i}" aria-pressed="false">${s}</button>`).join('')}</div>
+<div class="stagetxt" aria-live="polite"><b class="nm" id="stName"></b><span id="stDo"></span><span class="ct" id="stCt"></span></div>
+<div class="row" style="justify-content:center"><button class="btn" id="stPrev">Back</button><button class="btn primary" id="stNext">Next stage</button></div></div>
+
+<div class="card"><h2>Why cells divide</h2>
+<ul><li><b>Growth.</b> A cell can’t just keep getting bigger. As it grows, its <b>volume grows faster than its surface area</b>, so the membrane can’t bring in food and oxygen or get rid of waste fast enough. One copy of DNA also can’t control a huge cell. So organisms grow by making <b>more cells</b>.</li>
+<li><b>Repair and replacement.</b> Cells divide to replace damaged or worn-out cells (healing a cut, new skin and blood cells).</li>
+<li><b>Reproduction.</b> Single-celled organisms like bacteria and amoebas reproduce by dividing.</li></ul></div>
+
+<div class="card"><h2>The cell cycle</h2>
+<div class="tw"><table><tr><th>Phase</th><th>What happens</th></tr>
+<tr><td>Interphase · G1</td><td>The cell grows and does its normal job.</td></tr>
+<tr><td>Interphase · S</td><td>DNA is copied. Each chromosome becomes two <b>sister chromatids</b>.</td></tr>
+<tr><td>Interphase · G2</td><td>The cell makes proteins and organelles it needs to divide.</td></tr>
+<tr><td>Mitosis</td><td>The <b>nucleus</b> divides (prophase, metaphase, anaphase, telophase).</td></tr>
+<tr><td>Cytokinesis</td><td>The <b>cytoplasm</b> divides, making two cells.</td></tr></table></div>
+<p class="tip">During interphase DNA is loose <b>chromatin</b>. It only coils into visible <b>chromosomes</b> when mitosis starts.</p></div>
+
+<div class="card"><h2>Mitosis: goal and four stages</h2>
+<p><b>Goal:</b> divide the nucleus so each new cell gets an <b>identical, complete set of chromosomes</b>.</p>
+<div class="tw"><table><tr><th>Stage</th><th>What happens</th><th>Hook</th></tr>
+<tr><td>Prophase</td><td>Chromatin condenses into chromosomes (sister chromatids joined at the centromere). Nuclear envelope breaks down. Centrioles move to opposite poles; spindle fibers form.</td><td>Prepare</td></tr>
+<tr><td>Metaphase</td><td>Chromosomes line up across the middle. Spindle fibers attach at each centromere.</td><td>Middle</td></tr>
+<tr><td>Anaphase</td><td>Sister chromatids separate and are pulled to opposite poles.</td><td>Apart</td></tr>
+<tr><td>Telophase</td><td>Chromosomes uncoil into chromatin. Two nuclear envelopes form. Spindle breaks down.</td><td>Two</td></tr></table></div></div>
+
+<div class="card"><h2>Cytokinesis</h2>
+<p>Mitosis divides the nucleus; <b>cytokinesis divides the cytoplasm</b>. It usually starts during telophase.</p>
+<div class="tw"><table><tr><th></th><th>Animal cell</th><th>Plant cell</th></tr>
+<tr><td>How it splits</td><td>Membrane pinches in at a <b>cleavage furrow</b></td><td>A <b>cell plate</b> forms down the middle</td></tr>
+<tr><td>Why</td><td>Flexible membrane</td><td>Rigid cell wall can’t pinch in</td></tr>
+<tr><td>Ends with</td><td>Two cells, each with its own membrane</td><td>Cell plate becomes the new cell wall</td></tr></table></div></div>
+
+<div class="card"><h2>Parent cell vs. daughter cells</h2>
+<div class="tw"><table><tr><th></th><th>Parent</th><th>Each daughter</th><th>Same or different?</th></tr>
+<tr><td>Chromosomes (human)</td><td>46</td><td>46</td><td>Same</td></tr>
+<tr><td>Chromosomes (model cell)</td><td>4</td><td>4</td><td>Same</td></tr>
+<tr><td>DNA / genes</td><td>Original</td><td>Identical copy</td><td>Same</td></tr>
+<tr><td>Size right after</td><td>Full size</td><td>Smaller, grows in G1</td><td>Different</td></tr></table></div>
+<p class="tip">Why the same? DNA was copied in S phase, and anaphase split the copies evenly, one full set to each side.</p></div>
+
+<div class="card"><h2>Vocabulary</h2><p class="tip">Terms marked <span class="extra">extra</span> aren’t on your objective sheet but help explain it.</p>${vocRows}</div>`;
+(function cellModel(){ let si=0; const svg=$('#cellsvg'), bars=document.querySelectorAll('.cyc span'), btns=document.querySelectorAll('#stagebtns .chip');
+  const show=i=>{ si=(i+STAGES.length)%STAGES.length; svg.style.opacity=0; setTimeout(()=>{ svg.innerHTML=DRAW[si](); svg.style.opacity=1; },120);
+    $('#stName').textContent=STXT[si][0]; $('#stDo').textContent=STXT[si][1]; $('#stCt').textContent=STXT[si][2];
+    bars.forEach((b,j)=>b.classList.toggle('on',j===si)); btns.forEach((b,j)=>b.setAttribute('aria-pressed',j===si)); };
+  btns.forEach(b=>b.onclick=()=>show(+b.dataset.i));
+  $('#stNext').onclick=()=>show(si+1); $('#stPrev').onclick=()=>show(si-1);
+  svg.innerHTML=DRAW[0](); show(0); })();
+
+/* ================= build tabs ================= */
+const D={};
+D.mc=drill('mc',{mix:{label:'Mix',fn:()=>null},why:{label:'Why cells divide',fn:fromBank('why')},cyc:{label:'Cell cycle',fn:fromBank('cyc')},mit:{label:'Mitosis',fn:fromBank('mit')},cyt:{label:'Cytokinesis & daughters',fn:fromBank('cyt')},voc:{label:'Vocab',fn:vocabMC}});
+D.vocab=drill('vocab',{core:{label:'Objective-sheet terms',fn:vocabTyped(true)},all:{label:'All terms',fn:vocabTyped(false)}});
+D.co=drill('co',{count:{label:'Chromosome count',fn:countQ},order:{label:'Put it in order',fn:orderQ},mix:{label:'Mix',fn:()=>null}});
+D.sort=drill('sort',{st:{label:'Which stage?',fn:sortIt(SORT_ST,STAGES,'Which stage is this?')},ap:{label:'Animal or plant',fn:sortIt(SORT_AP,AP,'Animal cell, plant cell, or both?')},sd:{label:'Same or different',fn:sortIt(SORT_SD,SD,'Daughter cells vs parent: same or different?',SDWHY)},mix:{label:'Mix',fn:()=>null}});
+explainSetup();
+
+const TABS=['learn','mc','vocab','co','sort','explain'];
+function showTab(t){ TABS.forEach(x=>{ $('#pane-'+x).hidden=x!==t; $('#tab-'+x).setAttribute('aria-selected',x===t); }); store.set('tab',t); ACTIVE=D[t]||null;
+  const f=document.querySelector('#pane-'+t+' input[type=text]:not([readonly])'); if(f) f.focus(); }
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+document.addEventListener('keydown',e=>{ if(ACTIVE) ACTIVE.onKey(e); });
+Object.values(D).forEach(d=>d.next());
+const t0=store.get('tab','learn'); showTab(TABS.includes(t0)?t0:'learn');
+}
+</script>
+</body>
+</html>
